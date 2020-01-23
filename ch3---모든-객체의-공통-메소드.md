@@ -10,6 +10,10 @@ Object는 객체를 만들 수 있는 구체 클래스지만 기본적으로는 
 
 
 
+
+
+
+
 # 아이템 10. equals는 일반 규약을 지켜 재정의하라
 
 equals 메서드는 재정의하기 쉬워 보이지만 함정이 도사리고 있다.
@@ -443,7 +447,7 @@ public static Yum newInstance(Yum yum) { ... }
 
 Comparable 인터페이스의 유일무이한 메서드인 `compareTo`를 알아보자.
 
-### Object equals와 다른점 ?
+### Object.equals와 다른점 ?
 
 `compareTo`는 단순 동치성 비교에 더해 **순서**까지 비교할 수 있으며, 제네릭하다. 그 클래스의 인스턴스들에는 자연적인 순서가 있음을 뜻한다.
 
@@ -451,11 +455,30 @@ Comparable 인터페이스의 유일무이한 메서드인 `compareTo`를 알아
 
 `순서가 명확한 값 클래스`를 작성한다면 반드시 Comparable 인터페이스를 구현하자.
 
+Comparable 을 구현하여 이 인터페이스를 활용하는 수많은 제네릭 알고리즘과 컬렉션의 힘을 누릴 수 있다.
+즉, 좁쌀만 한 노력으로 코끼리만 한 큰 효과를 얻는 것.
 
+- 자바 플랫폼 라이브러리의 모든 값 클래스와 열거타입이 Comparable 을 구현, 그러므로 알파벳, 숫자, 연대 같이 순서가 명확한 값 클래스를 작성한다면 반드시 Comparable 인터페이스를 구현하자.
+- compareTo 메서드 작성 요령은 equals와 비슷하다.
 
-compareTo 메서드 작성 요령은 equals와 비슷하다.
+- 관계 연산자 < >를 사용하는 이전 방식은 거추장스럽고 오류를 유발한다. 그러므로, 박싱된 기본 타입 클래스에 새로 추가된 정적 메서드인 `comapre` 을 이용하면 된다. (`Integer.compare(a,b)`)
+- Comparable은 타입을 인수로 받는 제네릭 인터페이스이므로 compareTo 메서드의 인수 타입은 컴파일타임에 정해진다.(확인하거나 형변환 필요하지 않다.)
 
 Comparable은 타입을 인수로 받는 제네릭 인터페이스이므로 compareTo 메서드의 인수 타입은 컴파일타임에 정해진다.(확인하거나 형변환 필요X)
 
-compareTo 메서드는 필드가 동치인지 비교하는게 아니라 *그 순서를 비교한다.*
+- compareTo 메서드는 필드가 동치인지 비교하는게 아니라 *그 순서를 비교한다.*
+
+- 핵심 필드가 여러개라면 어느것을 먼저 비교하느냐가 중요해진다. 가장 핵심적인 필드부터 비교하자. 
+  Comparator는 수많은 보조 생성 메서드들로 중무장하고 있다. 자바의 숫자용 기본 타입을 모두 커버한다.  
+  그러나 이런 방식은 약간의 성능 저하가 뒤따른다.
+
+  ```java
+  public static final Comparator<PhoneNumber> COMPARATOR = comparingInt((PhoneNumber pn) -> pn.areaCode)
+    .thenComparingInt(pn -> pn.prefix)
+    .thenComparingInt(pn -> pn.lineNum);
+  
+  public int compareTo(PhoneNumber pn){
+    return COMPARATOR.compare(this, pn);
+  }
+  ```
 
