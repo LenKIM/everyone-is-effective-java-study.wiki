@@ -262,6 +262,8 @@ public final class Complex {
 
 # Item 18. 상속보다는 컴포지션을 사용하라
 
+참고하면 좋은 사이트 - https://github.com/LenKIM/object-book/tree/master/object-origin-book/chapter10
+
 상속은 보통 **코드를 재사용하는 강력한 수단**이지만, 최선은 아니다. 오류를 만들어 내기 쉽다.
 
 => 매서드 호출과 달리 상속은 캡슐화를 깨뜨린다.
