@@ -472,7 +472,7 @@ public class Union {
 
 >  tip)
 >
-> **반환 타입은 여전히 Set\<E>임을 주목. 반환 타입에는 한정적 와일드카드 타입을 사용하면 안된다.** 유연성을 높여주기는 커녕 클라이언트 코드에서도 와일드카드 타입을 써야하기 때문이다.
+>  **반환 타입은 여전히 Set\<E>임을 주목. 반환 타입에는 한정적 와일드카드 타입을 사용하면 안된다.** 유연성을 높여주기는 커녕 클라이언트 코드에서도 와일드카드 타입을 써야하기 때문이다.
 
 
 
@@ -481,9 +481,79 @@ public class Union {
 - 입력 매개변수에서는 E 인스턴스를 생산하므로 원래의  List\<E>를 List<? extends> 로 수정
 - Comparable<E>는  E인스턴스를 소비한다. 그러므로, 매개변수화 타입 Comparable\<E>를 한정적 와일드카드 타입인 Comparable\<? super E> 로 대체.
 
-
-
-
 ## 아이템 32. 제네릭과 가변인수를 함께 쓸 때는 신중하라
 
+- 가변인수는 메서드에 넘기는 인수의 개수를 클라이언트가 조절할 수 있게 해주는데, 구현 방식에 허점이 있음
+
+- 가변인수 메서드를 호출하면 가변인수를 담기 위한 **배열이 자동으로**  만들어 짐. 그런데 내부로 감춰야 했을 이 배열을 클라이언트에게 노출하는 문제가 생김. 그 결과 varargs 매개변수에 제네릭이나 매개변수화 타입이 포함되면 알기 어려운 컴파일 경고가 발생.
+
+- 매개변수화 타입의 변수가 타입이 다른 객체를 참조하면 힙 오염이 발생한다.  
+
+  ```java
+  static void dangerous(List<String> ... stringLists){
+  	List<Integer> intList = List.of(42)
+    Object [] objects = stringLists; 
+  	object[0] = intList;  						// 힙 오염 발생
+    String s = stringLists[0].get[0]; // ClassCastExecption
+  }
+  
+  ```
+
+  이 메서드에서는 형변환하는 곳이 보이지 않는데도 인수를 건네 호출하면 ClassCastException을 던진다. 마지막 줄에 컴파일러가 생성한(보이지 않는) 형변환이 숨어 있기 때문이다. 이처럼 타입 안전성이 깨지니 **제네릭 varargs 배열 매개변수에 값을 저장하는 것은 안전하지 않는다.**
+
+  이런 안전하지 않음의 경고를 없애기 위해 `@SafeVarargs` 사용. **해당 에노태이션은 메서드 작성자가 그 메서드가 타입 안전함을 보장하는 장치다.**
+
+- 그럼 안전하다는 사실을 어떻게 알까?   
+
+  *가변인수 메서드를 호출할 때 `varargs 매개변수` 를 담는 제네릭 배열이 만들어진다는 사실을 기억.* 메서드가 이 배열에 아무것도 저장하지 않고(그 매개변수들을 덮어쓰지 않고) 그 배열의 참조가 밖으로 노출되지 않는다면(신뢰할 수 없는 코드가 배열에 접근할 수 없다면) 타입 안전하다. 달리 말하면, 이 varargs 매개변수 배열이 호출자로부터 그 메서드로 순수하게 인수들을 전달하는 일만 한다면(varargs의 목적대로 쓰인다면) 그 메서드는 안전하다.
+
 ## 아이템 33. 타입 안전 이종 컨테이너를 고려하라
+
+ 제네릭은 Set\<E>, Map\<K,V> 등의 콜렉션과 ThreadLocal\<T>, AtomicReference\<T> 등의 단일 원소 컨테이너에도 흔히 쓰인다. 
+
+- 컨테이너 대신 키를 매개변수화한 다음, 컨테이너에 값을 넣거나 뺄 때 매개변수화한 키를 함께 제공하면 된다. 이렇게 하면 제네릭 타입 시스템이 값의 타입이 키와 같음을 보장해줄 것이다. 이렇게 하면 제네릭 타입 시스템이 값의 타입이 키와 같음을 보장해줄 것이다. 이러한 설계 방식을 타입 안전 이종 컨테이너 패턴.
+
+  ```java
+  import java.util.*;
+  
+  // 타입 안전 이종 컨테이너 패턴 (199-202쪽)
+  public class Favorites {
+      // 코드 33-3 타입 안전 이종 컨테이너 패턴 - 구현 (200쪽)
+      private Map<Class<?>, Object> favorites = new HashMap<>();
+  
+      public <T> void putFavorite(Class<T> type, T instance) {
+          favorites.put(Objects.requireNonNull(type), instance);
+      }
+  
+      public <T> T getFavorite(Class<T> type) {
+          return type.cast(favorites.get(type));
+      }
+  
+  //    // 코드 33-4 동적 형변환으로 런타임 타입 안전성 확보 (202쪽)
+  //    public <T> void putFavorite(Class<T> type, T instance) {
+  //        favorites.put(Objects.requireNonNull(type), type.cast(instance));
+  //    }
+  
+      // 코드 33-2 타입 안전 이종 컨테이너 패턴 - 클라이언트 (199쪽)
+      public static void main(String[] args) {
+          Favorites f = new Favorites();
+          
+          f.putFavorite(String.class, "Java");
+          f.putFavorite(Integer.class, 0xcafebabe);
+          f.putFavorite(Class.class, Favorites.class);
+         
+          String favoriteString = f.getFavorite(String.class);
+          int favoriteInteger = f.getFavorite(Integer.class);
+          Class<?> favoriteClass = f.getFavorite(Class.class);
+          
+          System.out.printf("%s %x %s%n", favoriteString,
+                  favoriteInteger, favoriteClass.getName());
+      }
+  }
+  
+  ```
+
+
+>정리,  컬렉션 API로 대표되는 일반적인 제네릭 형태에서는 한 컨테이너가 다룰 수 있는 타입 매개변수의 수가 고정되있다. 하지만 컨테이너 자체가 아닌 키를 타입 매개변수로 바꾸면 이런 제약이 없는 타입 안전 이종 컨테이너를 만들 수 있다. 타입 안전 이종 컨테이너는 Class를 키로 쓰며, 이런 식으로 쓰이는 Class 객체를 타입 토큰이라 한다. 또한, 직접 구현한 키 타입도 쓸 수 있다. 예컨데 DB의 행(컨테이너)을 표현한 DatabaseRow 타입에는 제니릭 타입인 Column\<T>키로 쓸 수 있다
+
+
