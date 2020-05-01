@@ -554,6 +554,438 @@ public class Union {
   ```
 
 
->정리,  컬렉션 API로 대표되는 일반적인 제네릭 형태에서는 한 컨테이너가 다룰 수 있는 타입 매개변수의 수가 고정되있다. 하지만 컨테이너 자체가 아닌 키를 타입 매개변수로 바꾸면 이런 제약이 없는 타입 안전 이종 컨테이너를 만들 수 있다. 타입 안전 이종 컨테이너는 Class를 키로 쓰며, 이런 식으로 쓰이는 Class 객체를 타입 토큰이라 한다. 또한, 직접 구현한 키 타입도 쓸 수 있다. 예컨데 DB의 행(컨테이너)을 표현한 DatabaseRow 타입에는 제니릭 타입인 Column\<T>키로 쓸 수 있다
+>정리,  컬렉션 API로 대표되는 일반적인 제네릭 형태에서는 한 컨테이너가 다룰 수 있는 타입 매개변수의 수가 고정되있다. 하지만 컨테이너 자체가 아닌 키를 타입 매개변수로 바꾸면 이런 제약이 없는 타입 안전 이종 컨테이너를 만들 수 있다. 타입 안전 이종 컨테이너는 Class를 키로 쓰며, 이런 식으로 쓰이는 Class 객체를 타입 토큰이라 한다. 또한, 직접 구현한 키 타입도 쓸 수 있다. 예컨데 DB의 행(컨테이너)을 표현한 DatabaseRow 타입에는 제니릭 타입인 Column\<T>키로 쓸 수 있다.
+
+
+
+
+# [5장 제네릭]
+## 아이템 26. 로 타입은 사용하지 말라
+### 로 타입이란?
+- 제네릭 타입에서 타입 매개변수를 사용하지 않는 것을 말한다.
+```java
+List<E> //자바 5 이후 제네릭의 선언
+List //로 타입
+```
+로 타입은 타입선언에서 제네릭 타입 정보가 전부 지워진 것처럼 동작한다. 이는 제네릭이 도입되기 전 코드와 호환을 위함이다.
+
+
+#### 따라하면 안되는 로 타입의 예제
+_[컬렉션의 로 타입]_
+```java
+private final Collection stamps = ...;
+stamps.add(new Coin(...)); // 엉뚱한 객체가 들어가도 컴파일 후 실행이 된다. (경고는 발생)
+```
+_[반복자의 로 타입]_
+```java
+for (Iterator i = stamps.iterator(); i.hasNext(); ) {
+	Stamp stamp = (Stamp) i.next(); // ClassCastException 발생
+	stamp.cancel();
+}
+```
+
+
+### => 이렇게 로 타입을 사용할 경우 제네릭의 장점인 타입 안정성과 코드 상의 표현력을 잃게 된다
+
+
+### List와 List\<Object>의 차이
+- List와 같은 로 타입의 사용은 지양해야 하지만 List\<Object>는 사용하여도 무관하다.
+그 이유는 List의 경우 제네릭 타입에 관여하지 않는 반면 List\<Object>는 **모든 타입을 허용**한다는 것을 컴파일러에게 전달하기 때문이다.
+
+
+### 비한정적 와일드카드 타입
+- 그렇다면 실제 타입 매개변수가 무엇인지 신경 쓰고 싶지 않다면 어떻게 할까?
+```java
+static int numElementsInCommon(Set s1, Set s2) {...} // 동작은 하지만 타입 안정적이지 못하다.
+static int numElementsInCommon(Set<?> s1, Set<?> s2) {...} // 와일드카드를 사용함으로써 타입에 안정적이다.
+```
+
+
+### 로 타입의 예외
+- 예외 1: class 리터럴에는 로타입을 사용해야 한다.
+- 예외 2: instanceof 연산자를 이용한 타입 확인
+
+
+## 아이템 27. 비검사 경고를 제거하라
+### 제네릭을 사용하면 다양한 컴파일러 경고를 보게 된다.
+- 할수 있는한 모든 비검사 경고를 제거하는 것이 좋다.
+- 경고를 제거할 수 없는 경우도 있으며 이럴 경우 개발자의 확신하에 *@SuppressWarnings("unchecked")* 애너테이션을 통해 경고를 숨긴다.
+- 어노테이션의 적용 범위는 가능한 좁게 하는 것이좋다. 또한 경고를 무시해도 안전한 이유를 주석을 통해 명시해주는 것이 좋다.
+
+
+
+## 아이템 28. 배열보다는 리스트를 사용하라
+### 배열과 제네릭 타입의 차이
+- 배열은 공변이다. Sub가 Super의 하위 타입이라면 Sub[]도 Super[]도 하위 타입이다.
+- 제네릭은 불공변이다. Type1과 Type2일 때 List<Type1>과 List<Type2>은 관계가 전혀없다.
+
+
+#### => 이는 아주 중요한 특성인데 배열의 경우 공변이기 때문에 실수를 런타임에 알게되지만 제네릭은 컴파일할 때 바로 알 수 있다.
+
+
+#### 소거(ensure) : 자바 5 이전 제네릭이 지원되기 전의 레거시 코드와 함께 사용할 수 있도록 한다.
+
+
+### 제네릭 배열 생성은 허용되지 않는다.
+- 예시 : new List\<E>[] , new List\<String>[], new E[]
+- 이유 : **타입에 안전하지 않기 때문에**
+
+
+_[예제 : 제네릭 배열 불허용하는 이유]_
+```java
+List<String>[] stringLists = new List<String>[1]; 	// (1)
+List<Integer> intList = List.of(42);			// (2)
+Object[] objects = stringLists;				// (3)
+objects[0] = intList;					// (4)
+String s = stringLists[0].get(0);			// (5)
+```
+- 실제로 (1)번 부터 허용되지 않는다.
+- of를 통해 원소가 하나인 initList를 생성 // (2)번의 동작
+- Object 배열인 objects 에 1번에서 생성한 제네릭 배열을 할당
+- (2) 번에서 생성한 원소가 하나인 initList를 objects[0]에 할당
+- 배열의 첫번째 값에서 get을 이용하여 s에 할당
+여기서 제네릭의 중요한 성질을 보여주고 있는데 바로 위에서 설명한 **소거(ensure)**이다. 소거 방식으로 구현된 제네릭은 런타임 시에 제네릭이 아닌 로 타입으로 인식한다.
+따라서 위 예시의 런타임 시에 (1)번 List\<String>[] stringLists는 \<String>이 빠진 List[] stringLists로 인식된다.
+
+
+#### > 실체화 불가 타입 : E, List\<E>, List\<String>
+#### > 실체화 불가 타입의 예외, 비한정적 와일드 카드 타입 : List<?>, Map<?, ?>
+### 배열로 형변환할 때 생성 오류, 비검사 형변환 오류가 뜨는 경우 E[] 대신 List\<E>를 사용하면 된다.
+
+
+_[배열로 선언한 경우]_
+```java
+public class Chooser<T> {
+	private final T[] choiceArray;
+
+	public Chooser(Collection<T> choices) {
+		choiceArray = (T[]) choices.toArray();
+	}
+
+	public Object choose() {
+		Random rnd = ThreadLocalRandom.current();
+		return choiceArray[rnd.nextInt(choiceArray.length)];
+	}
+}
+```
+
+_[컬렉션 사용 예시]_
+```java
+public class Chooser<T> {
+	private final List<T> choiceArray;
+
+	public Chooser(Collection<T> choices) {
+		choiceList = new ArrayList<>(choices);
+	}
+
+	public T choose() {
+		Random rnd = ThreadLocalRandom.current();
+		return choiceList.get(rnd.nextInt(choiceList.size());
+	}
+}
+```
+- 리스트 기반으로 타입 안정성 확보
+
+
+### 결론 1.  배열과 제네릭은 다른 타입의 규칙이 적용된다. 배열은 공변이며 실체화되고 제네렉은 불공변이고 타입 정보가 소거된다.
+### 결론 2. 런타임 시 타입 안전 : 배열, 컴파일 시 타입 안전 : 제네릭
+
+## 아이템 29. 이왕이면 제네릭 타입으로 만들라
+- 제네릭 없이 구현한 Stack 소스의 경우 형변환 시 런타임 오류의 위험이 크다.
+
+
+_[제네릭을 사용한 Stack]_
+```java
+public class Stack<E> {
+	private E[] elements;
+	private int size = 0;
+	private static final int DEFAULT_INITAL_CAPACITY = 16;
+	
+	public Stack() {
+		elements = new E[DEFAULT_INITAL_CAPACITY] // 실체화 불가타입으로 배열을 만들 수 없다.
+	}	// (E[]) new Object[DEFAULT_INITAL_CAPACITY] // 변환하여 사용
+
+	public void push(E e) {
+		ensureCapacity();
+		elements[size++] = e;
+	}
+
+	public E pop() {
+		if (size == 0)
+			throw new EmptyStackException();
+		E result = elements[--size];
+		elements[size] = null;
+		return result;
+	}
+}
+```
+
+- new E[]는 실체와 불가 타입이므로 배열로 만들 수 없다.
+- 이를 해결하기 위해 아래와 같은 두가지 방법이 있다.
+
+
+1. Object 배열을 생성한 다음 제네릭 배열로 형변환 한다.
+이방법은 경고를 발생 시키므로 안전함이 증명되었다면 **@SuppressWarning** 애너테이션으로 경고를 숨긴다.
+**단 힙 오염을 발생시킬 수 있다. (아이템 32.에서 설명)**
+2. E[]에서 Object[]로 변경한다.
+
+
+### 항상 배열보다는 리스트를 우선하는 것이 좋을까?
+- 항상 가능하지도 않으면 더 좋지도 않다.
+
+
+### 결론. 새로운 타입을 설계할 때는 형변환 없이도 사용할 수 있도록 구현하는 것이 좋다.
+
+
+
+## 아이템 30. 이왕이면 제네릭 메서드를 만들라
+- 제네릭은 런타임에 타입 정보가 소거(ensure) 된다.
+- 때문에 객체를 어떤 타입으로 매개변수화 할 수 있다.
+- 제네릭 싱글턴 팩토리 : 요청한 타입 매개변수에 맞게 그 객체의 타입을 바꿔주 정적 팩토리
+
+
+### 제네릭 소거 특성을 이용해 항등함수를 만들어 보자
+- 여기서 항등함수란 **입력 값을 수정없이 반환하는 함수이다.**
+
+
+_[제네릭 싱글턴 팩터리 패턴]_
+```java
+private static UnaryOperator<Object> IDENTITY_FN = (t) -> t;
+
+@SuppressWanrings("unchecked")
+public static <T> UnaryOperator<T> identityFunction() {
+	return (UnaryOperator<T>) IDENTITY_FN;
+}
+```
+
+
+### 재귀적 타입 한정
+- 자기 자신이 들어간 표현식을 사용하여 타입 매개변수의 허용범위를 한정하는 것
+- 이는 우리가 자주 사용하는 Comparable에서 볼 수 있다.
+
+```java
+public static <E extends Comparable<E>> E max(Collection<E> c);
+```
+
+
+## 아이템 31. 한정적 와일드카드를 사용해 API 유연성을 높이라
+- 앞서 성명하였지만 매개변수화 타입 ( ex. List\<String> ) 불공변 이다. 즉 List에서 선언된 타입은 서로 관계가 없다. (이는 리스코프 치환 원칙에 어긋난다. **SOLID 원칙 참고**)
+
+
+_[결함의 예시]_
+```java
+public void pushAll(Iterable<E> src) {
+	for (E e : src)  
+		push(e)  
+}
+
+Stack<Number> numberStack = new Stack<>();
+Iterable<Integer> integers = ... ;
+numberStack.pushAll(integers);
+```
+
+Integer가 Number의 하위 타입이니 잘 동작할 것 같지만 앞서 설명하였 듯이 **매개변수화 타입은 불공변**이다. 따라서 에러를 발생 시킨다.
+
+
+### 그렇다면 이러한 문제를 어떻게 해결할 수 있을까?
+### => 한정적 와일드카드 타입을 사용한다.  (List<? extends E>)
+### 와일드 카드 타입은 언제 사용할까?
+- 원소의 생산자나 소비자용 입력 매개변수 일 때
+- 원소가 생산자와 소비자 역할을 동시에 사용하지 말 것, 이는 타입을 정확히 지정해야하는 상황을 뜻한다.
+
+
+### 펙스(PECS) : producer-extends, consumer-super
+- 이 공식은 와일드카드 타입을 사용하는 기본 원칙이다.
+- 생산자라면 <? extends T>를 사용
+- 소비자라면 <? super T>를 사용
+
+
+### 타입 매개변수와 와일드 카드
+
+
+_[swap 메서드의 두 가지 선언]_
+```java
+public static <E> void swap(List<E> list, int i, int j);
+public static void swap(List<?> list, int i, int j);
+```
+
+- 어떤 선언을 사용하는 것이 좋을까?
+- 기본규칙 : 메서드 선언에 타입 매개변수가 한 번만 나오면 와일드 카드로 대체하라.
+
+
+_[두번째 선언의 문제점]_
+```java
+public static void swap(List<?> list, int i, int j) {
+	list.set(i, list.set(j, list.get(i)));  
+}
+```
+- 방금 넣은 리스트에 원소를 꺼낼 수 없는 이해할 수 없는 에러가 발생한다.
+- 여기서 와일드카드의 특성이 하나 나오는데 **List\<?> null 외에는 어떤 값도 넣을 수 없다.**
+
+
+### 해결법 private 도우미 메서드를 만든다.
+```java
+public static <E> void swapHelper(List<E> list, int i, int j) {
+	list.set(i, list.set(j, list.get(i)));  
+}
+```
+- swapHelper 메서드는 List\<E>임을 알고 있다. 이는 List에서 꺼낸 값이 항상 E인 것을 알 수 있고 동일한 타입이라면 넣어도 안전함을 뜻한다.
+
+
+## 아이템 32. 제네릭과 가변인수를 함께 쓸 때는 신중하라
+- 가변인수와 제네릭은 자바 5에서 같이 추가되었다.
+- 가변인수의 구현에는 헛점이 한가지 있다. 가변인수 메서드 호출 시 가변인수를 위해 배열이 자동으로 만들어진다. 헌데 이 생성된 배열이 외부에 노출된다.
+
+
+_[제네릭과 가변인수를 혼용하여 타입의 안전성이 깨지는 사례]_
+```java
+static void dangerous(List<String>... stringLists) {
+	List<Integer> intList = List.of(42);
+	Object[] objects = stringLists;
+	objects[0] = intLists; // 힙 오염 발생
+	String s = stringLists[0].get(0); // ClassCastException	
+}
+```
+- 힙오염이 발생한다.
+
+
+### 그렇다면 안전성이 깨지는 문법을 왜 허용하 였을까?
+- 실무에서 매우 유용하게 사용되기 때문이다. 실제 자바라이브러리에도 이러한 메서드를 여럿 제공한다.Arrays.asList(T… a), Collections.addAll(Collection<? Super T> c, T… elements) 등
+- 자바 7전에는 제네릭 가변인수 메서드에서 발생하는 경고에 대해 해줄 수 있는 것이 없었다. 그러나 자바 7부터는 @SafeVarargs 어노테이션이 추가되어 메서드가 타입 안전함을 보장하게 할 수 있다.
+
+
+### 메서드가 안전한지 어떻게 확인할까?
+1. 메서드가 인자값으로 넘어온 배열에 값을 덮어쓰지 않는다.
+2. 배열의 참조가 밖으로 노출되지 않는다. (외부의 접근이 불가)
+=> 즉 순수하게 **인수를 전달하는 용도로만 사용할 때** 메서드가 안전하다고 볼 수 있다.
+
+
+### 그러나 varargs에 아무것도 저장하지 않고도 타입 안정성을 깰 수 있다!
+
+```java
+static <T> T[] toArray(T... args) {
+	return args;  
+}
+
+static <T> T[] pickTwo(T a, T b, T c) {
+	switch(ThreadLocalRandom.current().nextInt(3)) {  
+		case 0: return toArray(a, b);  
+		case 1: return toArray(a, c);	  
+		case 2: return toArray(b, c);  
+	}  
+	throw new AssertionError();  
+}
+```
+- 문제가 없어보이나 실행하면 ClassCastException을 발생시킨다.
+- 이유는 toArray는 **Object[]**를 돌려주고 main에서는 **String[]**이를 할당하기 때문이다. **당연하게도 Object[]는 String[]의 하위 타입이 아니므로 ClassCastException**이 발생한다.
+
+
+_[제네릭 varargs 매개변수를 안전하게 사용하는 예시]_
+```java
+@SafeVarargs
+static <T> List<T> flatten(List<? extends T>... lists) {
+	List<T> result = new ArrayList<>();
+	for(List<? extends T> list : lists)
+		result.addAll(list);
+	return result;	
+}
+```
+- 넘겨 받은 값을 원소를 리스트에 옮겨 담기만 한다.
+- 안전성이 확인되 었으니 @SafeVarargs를 사용하여 헷갈리는 경고를 삭제하라.
+**※ 어노테이션의 삭제는 항상 주의를 요한다. 그 이유는 잘못된 어노테이션의 선언으로 꼭 필요한 경고를 놓칠 수 있기 때문**
+
+### @SafeVarargs
+- 재정의할 수 없는 메서드에만 달아라. 재정의 시 안정성이 보장되지 않기 때문
+- 자바 8에서는 오직 정적 메서드와 final 인스턴스 메서드에서만 사용가능
+- 자바 9부터는 private 인스턴스 메서드에서도 사용 가능
+
+
+_[위의 방법 이외의 안전하게 사용하는 방법 ]_
+```java
+static <T> List<T> pickTwo(T a, T b, T c) {  
+	switch(ThreadLocalRandom.current().nextInt(3)) {  
+		case 0: return List.of(a, b);  // varargs 매개변수를 List 매개변수로 변환한다.
+		case 1: return List.of(a, c);	  
+		case 2: return List.of(b, c);  
+	}  
+	throw new AssertionError();  
+}
+```
+
+
+## 아이템 33. 타입 안전 이종 컨테이너를 고려하라
+### 이종 컨테이너란?
+- 컨테이너 대신 키를 매개변수화 하고 컨테이너에 값을 넣거나 뺄 때 이 키를 함께 제공한다.
+- 이를 통해 제네릭 타임 시스템이 값의 타입이 키와 같음을 보장해 준다.
+
+```java
+public static void main(String[] args) {
+	Favorites f = new Favorites();  
+
+	f.putFavorites(String.class, "Java");  
+	f.putFavorites(Integer.class, 0xcafebabe);	  
+	f.putFavorites(Class.class, Favorites.classs);  
+
+	String favoriteString = f.getFavorites(String.class);  
+	int favoriteInteger = f.getFavorites(Integer.class);  
+	Class<?> favoriteClass = f.getFavorite(Class.class);  
+}
+```
+
+- 해당 코드를 보면 알겠지만 String 요청했는데 다른 타입을 반환하는 일은 없다.
+
+
+_[타입 안전 이종 컨테이너 패턴의 구현]_
+```java
+public class Favorites {
+	private Map<Class<?>, Object> favorites = new HashMap<>();
+
+	public <T> void putFavorite(Class<T> type, T instacne) {
+		favorites.put(Object.requireNonNull(type), instance);  
+	}
+
+	public <T> T getFavorite(Class<T> type) {
+		return type.cast(favorites.get(type));  
+	}
+}
+```
+- favorites선언을 보자 앞서 설명하였지만 직관적으로 보기에 와일드카드 타입이라 이 맵 안에 아무것도 넣을 수 없을 것이라 생각할 수 있다. 그러나 자세히 보면 와일드 카드 타입이 **중첩**되어 있음을 알 수 있다.
+- 이는 모든 키가 서로 다른 매개변수화 타입일 수 있다는 의미이다.
+
+
+
+### Favorites 클래스의 두가지 제약
+#### 첫번째 제약
+- 위 코드에는 헛점이 있는데 바로 putFavorite 메서드이다. 메서드를 잘 보면 매개변수인 instance를 그대로 넣어주는데 이는 클라이언트가 악의를 갖고 class객체를 로타입으로 넘기면 타입의의 안전성이 쉽게 깨진다.
+따라서 아래와 같은 방법으로 이를 해결 할 수 있다.
+
+
+```java
+public class Favorites {  
+	private Map<Class<?>, Object> favorites = new HashMap<>();  
+  
+	public <T> void putFavorite(Class<T> type, T instacne) {  
+		favorites.put(Object.requireNonNull(type), type.cast(instance)); // put할 때도 동적으로 캐스팅 해준다.  
+	}  
+  
+	public <T> T getFavorite(Class<T> type) {  
+		return type.cast(favorites.get(type));  
+	}  
+}
+```
+
+
+#### 두번째 제약
+- 실체화 불가 타입에는 사용할 수 없다.
+- 앞서 설명하였듯이 List\<String>.class는 **런타임 시에 소거(ensure)에 따라 타입을 갖지 않는다**. 즉 List\<String>.class건 List\<Integer>.class건 List.class를 공유하게 된다. 
+- 이 문제에 대해서는 만족스러운 우회로는 없으며 닐 개프터가 고안한 “슈퍼 타입 토큰(Super Type Token)”이 우회할 수 있는 실용적인 방법 중 하나라 할 수 있다.
+(스프링에서는 ParameterizedTypeReference라는 클래스로 구현되어 있다.)
+(관련 내용 : https://homoefficio.github.io/2016/11/30/%ED%81%B4%EB%9E%98%EC%8A%A4-%EB%A6%AC%ED%84%B0%EB%9F%B4-%ED%83%80%EC%9E%85-%ED%86%A0%ED%81%B0-%EC%88%98%ED%8D%BC-%ED%83%80%EC%9E%85-%ED%86%A0%ED%81%B0/)
+  
+
+
+
+
+
 
 
