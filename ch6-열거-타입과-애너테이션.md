@@ -12,13 +12,14 @@
 아이템 34. int 상수 대신 열거 타입을 사용하라
 
 - 정수 열거 패턴은 비추천, 열거 타입은 추천  
-      public static final int APPLE_FUJI = 0;  
-      public static final int APPLE_PIPPIN = 1;  
-      public static final int APPLE_GRANNY_SMITH = 2;  
+
+public static final int APPLE_FUJI = 0;  
+public static final int APPLE_PIPPIN = 1;  
+public static final int APPLE_GRANNY_SMITH = 2;  
       
-      public static final int ORANGE_NAVEL = 0;  
-      public static final int ORANGE_TEMPLE = 1;  
-      public static final int ORANGE_BLOOD = 2;  
+public static final int ORANGE_NAVEL = 0;  
+public static final int ORANGE_TEMPLE = 1;  
+public static final int ORANGE_BLOOD = 2;  
 
 정수 열거 패턴의 단점은?  
 
@@ -28,9 +29,8 @@
 
  이런 단점을 극복하기 위한 수단으로 열거 타입(enum type)
 
-    public enum Apple {PUJI, PIPPIN, GRANNY_SMITH}
-    public enum Orange {NAVEL, TEMPLE, BLOOD}
-
+public enum Apple {PUJI, PIPPIN, GRANNY_SMITH}
+public enum Orange {NAVEL, TEMPLE, BLOOD}
 
 
 자바 열거 타입 자체는 클래스이며, 상수 하나당 자신의 인스턴스를 하나씩 만들어 public static final 필드로 공개
