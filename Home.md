@@ -8,6 +8,12 @@
 
 [ch5 제네릭](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch5-%EC%A0%9C%EB%84%A4%EB%A6%AD)
 
+
+
+ch6 열거타입과애너테이션
+
+
+
 ...
 
 [issues](https://github.com/LenKIM/everyone-is-effective-java-study/issues)
