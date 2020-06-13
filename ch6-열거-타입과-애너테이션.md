@@ -1,35 +1,35 @@
 # 6장 열거 타입과 애너테이션
 
- 특수한 목적의 참조 타입으로 두가지가 있다.
+ 특수한 목적의 참조 타입 두가지
 
 - 클래스의 일종인 열거 타입(enum; 열거형)
 - 인터페이스의 일종인 애너테이션
 
 
 
-이번장에서는 두가지를 잘 쓰는 방법을 살펴보자.
+잘 쓰는 방법은?
 
-# 아이템 34. int 상수 대신 열거 타입을 사용하라
+## 아이템 34. int 상수 대신 열거 타입을 사용하라
 
-*정수 열거 패턴은 비추천, 열거 타입은 추천*  
+- 정수 열거 패턴은 비추천, 열거 타입은 추천  
 
-```java
-public static final int APPLE_FUJI = 0;  
-public static final int APPLE_PIPPIN = 1;  
-public static final int APPLE_GRANNY_SMITH = 2;  
-      
-public static final int ORANGE_NAVEL = 0;  
-public static final int ORANGE_TEMPLE = 1;  
-public static final int ORANGE_BLOOD = 2;  
-```
+  ```java
+  public static final int APPLE_FUJI = 0;
+  public static final int APPLE_PIPPIN = 1;
+  public static final int APPLE_GRANNY_SMITH = 2;
+  
+  public static final int ORANGE_NAVEL = 0;
+  public static final int ORANGE_TEMPLE = 1;
+  public static final int ORANGE_BLOOD = 2;
+  ```
 
+**정수 열거 패턴의 단점은?**  
 
+타입 안전을 보장할 방법이 없으며 표현력도 좋지 않다. 
 
-***정수 열거 패턴의 단점은?***  
+더군다나, 동등연산자(==) 로 비교하더라도 컴파일러는 아무런 경고 메세지를 출력하지 않는다. 자바는 정수 열거 패턴을 위한 별도 이름공간(namespace)을 지원하지 않기 때문에 어쩔 수 없이 접두어를 써서 이름 충돌을 방지. **그러나 이는 깨지기 쉽다.**
 
-타입 안전을 보장할 방법이 없으며 표현력도 좋지 않다. 더군다나, 동등연산자(==) 로 비교하더라도 컴파일러는 아무런 경고 메세지를 출력하지 않는다. 자바는 정수 열거 패턴을 위한 별도 이름공간(namespace)을 지원하지 않기 때문에 어쩔 수 없이 접두어를 써서 이름 충돌을 방지. 그러나 이는 깨지기 쉽다.
-
- 이런 단점을 극복하기 위한 수단으로 **열거 타입(enum type)** 있다.
+ 이런 단점을 극복하기 위한 수단으로 **열거 타입(enum type)**
 
 ```java
 public enum Apple {PUJI, PIPPIN, GRANNY_SMITH}
@@ -38,62 +38,54 @@ public enum Orange {NAVEL, TEMPLE, BLOOD}
 
 
 
-자바 열거 타입 자체는 클래스이며, 상수 하나당 자신의 인스턴스를 하나씩 만들어 `public static final` 필드로 공개
+***자바 열거 타입 자체는 클래스이며, 상수 하나당 자신의 인스턴스를 하나씩 만들어 public static final 필드로 공개***
 
-열거 타입은 밖에서 접근할 수 있는 생성자를 제공하지 않으므로 사실상 `final`. 
-따라서 클라이언트가 인스턴스를 직접 생성하거나 확장할 수 없으니 열거 타입 선언으로 만들어진 인스턴스들은 딱 하나씩만 존재함을 보장
+열거 타입은 밖에서 접근할 수 있는 생성자를 제공하지 않으므로 사실상 final. *따라서 클라이언트가 인스턴스를 직접 생성하거나 확장할 수 없으니 열거 타입 선언으로 만들어진 인스턴스들은 딱 하나씩만 존재함을 보장*
 
-- **열거 타입**은 **컴파일타임 타입** 안전성을 보장.
-
+- 열거 타입은 컴파일타임 타일 안전성을 보장.
 - 완전한 형태의 클래스라서 단순한 정숫값인 다른 언어의 열거 타입보다 휠씬 강력
-
 - 각자의 이름공간이 주어짐
-
 - 싱글턴이 보장
-
 - Object메서드들과 Comparable, Serializable을 미리 구현해놓음
-
 - 메서드나 필드를 추가할 수 있고, 인터페이스를 구현하게 할 수도 있다.
 
- ```java
+```java
 // 코드 34-3 데이터와 메서드를 갖는 열거 타입 (211쪽)
-    public enum Planet {
-        MERCURY(3.302e+23, 2.439e6),
-        VENUS  (4.869e+24, 6.052e6),
-        EARTH  (5.975e+24, 6.378e6),
-        MARS   (6.419e+23, 3.393e6),
-        JUPITER(1.899e+27, 7.149e7),
-        SATURN (5.685e+26, 6.027e7),
-        URANUS (8.683e+25, 2.556e7),
-        NEPTUNE(1.024e+26, 2.477e7);
-    
-        private final double mass;           // 질량(단위: 킬로그램)
-        private final double radius;         // 반지름(단위: 미터)
-        private final double surfaceGravity; // 표면중력(단위: m / s^2)
-        
-        // 중력상수(단위: m^3 / kg s^2)
-        private static final double G = 6.67300E-11;
-        
-        // 생성자
-        Planet(double mass, double radius) {
-            this.mass = mass;
-            this.radius = radius;
-            surfaceGravity = G * mass / (radius * radius);
-        }
-        
-        public double mass()           { return mass; }
-        public double radius()         { return radius; }
-        public double surfaceGravity() { return surfaceGravity; }
-        
-        public double surfaceWeight(double mass) {
-            return mass * surfaceGravity;  // F = ma
-        }
-    
-    }
-    
- ```
+public enum Planet {
+    MERCURY(3.302e+23, 2.439e6),
+    VENUS  (4.869e+24, 6.052e6),
+    EARTH  (5.975e+24, 6.378e6),
+    MARS   (6.419e+23, 3.393e6),
+    JUPITER(1.899e+27, 7.149e7),
+    SATURN (5.685e+26, 6.027e7),
+    URANUS (8.683e+25, 2.556e7),
+    NEPTUNE(1.024e+26, 2.477e7);
 
- 열거 타입 상수 각각을 특정 데이터와 연결지으려면 생성자에서 데이터를 받아 인스턴스 필드에 저장하면 된다.
+    private final double mass;           // 질량(단위: 킬로그램)
+    private final double radius;         // 반지름(단위: 미터)
+    private final double surfaceGravity; // 표면중력(단위: m / s^2)
+
+    // 중력상수(단위: m^3 / kg s^2)
+    private static final double G = 6.67300E-11;
+
+    // 생성자
+    Planet(double mass, double radius) {
+        this.mass = mass;
+        this.radius = radius;
+        surfaceGravity = G * mass / (radius * radius);
+    }
+
+    public double mass()           { return mass; }
+    public double radius()         { return radius; }
+    public double surfaceGravity() { return surfaceGravity; }
+
+    public double surfaceWeight(double mass) {
+        return mass * surfaceGravity;  // F = ma
+    }
+}
+```
+
+ ***열거 타입 상수 각각을 특정 데이터와 연결지으려면 생성자에서 데이터를 받아 인스턴스 필드에 저장하면 된다.***
 
 : 열거 타입은 근본적으로 불편이라 모든 필드는 final이어야 한다. 필드는 public으로 선언해도 되지만, private 으로 두고 별도의 public 접근자 메서드를 두는 게 낫다.
 
@@ -112,21 +104,20 @@ public class WeightTable {
 }
 ```
 
-만약, 열거 타입에서 상수를 제거하면 어떻게 되는가?
+### 1.  열거 타입에서 상수를 제거하면?
 
 - 제거한 상수를 참조하지 않는 코드에서는 아무 영향이 없다.
-  
 
 열거 타입을 선언한 클래스 혹은 그 패키지에서만 유용한 기능은 private이나 package-private 메서드로 구현. 이렇게 구현된 열거 타입 상수는 자신을 선언한 클래스 혹은 패키지에서만 사용할 수 있는 기능을 담게 한다.
 
 
 
- 상수마다 동작이 달라져야 하는 상황이 있을 수 있다, 이를 구현하는 방식으로 먼저 switch문을 이용해 상수의 값에 따라 분기하는 방법을 보자.
+### 2. 상수마다 동작이 달라져야 하는 상황이 있을 수 있다, 이를 구현하는 방식으로 먼저 switch문을 이용해 상수의 값에 따라 분기하는 방법을 보자.
 
 ```java
 public enum Operation {
   PLUS, MINUS, TIMES, DIVIDE;
-
+  
   //상수가 뜻하는 연산을 수행
   public double apply(double x, double y){
     switch(this){
@@ -138,19 +129,18 @@ public enum Operation {
     throw new AssertionError("알 수 없는 연산: " + this);
   }
 }
-
 ```
 
- 위 코드의 문제점은 무엇일까?
+ *위 코드의 문제점은?*
 
+- 새로운 상수를 추가하면 해당 case 문을 추가. 혹시라도 깜박한다면, 컴파일은 되지만 새로 추가한 연산을 수행하려 할 때 "알수 없는 연산"이라는 런타임오류를 내며 프로그램 종료.
 
+... 아 정리했는데, 부분이 날라감...
 
-: 새로운 상수를 추가하면 해당 case 문을 추가. 혹시라도 깜박한다면, 컴파일은 되지만 새로 추가한 연산을 수행하려 할 때 "알수 없는 연산"이라는 런타임오류를 내며 프로그램 종료.
+## 아이템 35. ordinal 메서드 대신 인스턴스 필드를 사용하라
 
-# 아이템 35. ordinal 메서드 대신 인스턴스 필드를 사용하라
-
- 여기서 말하는 `Ordina` 은 무엇인가?
-: **해당 메서드는 열거 타입은 해당 상수가 그 열거 타입에서 몇 번째 위치인지를 반환하는 메서드.**
+ ***ordinal?*** 
+: 해당 메서드는 열거 타입은 해당 상수가 그 열거 타입에서 몇 번째 위치인지를 반환하는 메서드.
 
 
 
@@ -164,7 +154,7 @@ public enum Ensemble {
 }
 ```
 
- 상수 선언 순서를 바꾸는 순간 `numberOfMusicians`가 오동작하며, 이미 사용 중인 정수와 값이 같은 상수는 추가할 방법이 없다.
+ 상수 선언 순서를 바꾸는 순간 numberOfMusicians가 오동작하며, 이미 사용 중인 정수와 값이 같은 상수는 추가할 방법이 없다.
 
 
 
@@ -181,15 +171,17 @@ public enum Ensemble {
 }
 ```
 
+ 이렇게 해결 한다.
 
 
- 이렇게 해결 해야한다.
 
 
 
-# 아이템 36. 비트 필드 대신 EnumSet을 사용하라.
+## 아이템 36. 비트 필드 대신 EnumSet을 사용하라.
 
- 열거한 값들이 주로(단독이 아닌) 집합으로 사용될 경우, 예전에는 각 상수에 서로 다른 2의 거듭제곱 값을 할당한 정수 열거 패턴을 사용했다고 한다.
+ 열거한 값들이 주로(단독이 아닌) 집합으로 사용될 경우, 예전에는 각 상수에 서로 다른 2의 거듭제곱 값을 할당한 정수 열거 패턴을 사용...? 응? 진짜?
+
+
 
 ```java
 public class Text {
@@ -210,7 +202,7 @@ public class Text {
 
 
 
- 원소가 총 64개 이하라면, 즉 대부분의 경우에 EnumSet 전체를 long 변수 하나로 표현하며 비트 필드에 비견되는 성능.
+완소가 총 64개 이하라면, 즉 대부분의 경우에 EnumSet 전체를 long 변수 하나로 표현하며 비트 필드에 비견되는 성능.
 
 
 
@@ -221,21 +213,17 @@ public class Text {
   //어떤 Set을 넘겨도 되나, EnumSet이 가장 좋다.
   public void applyStyles(Set<Style> styles) { ... }
 }
-```
-
-```java
-text.applyStyles(EnumSet.of(Style.BOLD, Style.ITALIC));
-```
-
-
 
 applyStyles 메서드에 EnumSet 인스턴스를 건네는 클라이언트 코드다. EnumSet은 집합 생성 등 당양한 기능의 정적 팩터리를 제공하는데, 다음 코드에서는 그중 of 메서드 사용.
+```
+
+` text.applyStyles(EnumSet.of(Style.BOLD, Style.ITALIC));`
 
 
 
-열거할 수 있는 타입을 한데 모아 집합 형태로 사용한다고 해도 비트 필드를 사용할 이유는 없다. 
+> **열거할 수 있는 타입을 한데 모아 집합 형태로 사용한다고 해도 비트 필드를 사용할 이유는 없다.**  
 
-# 아이템 37. ordinal 인덱싱 대신 EnumMap을 사용하라.
+## 아이템 37. ordinal 인덱싱 대신 EnumMap을 사용하라.
 
 ```java
 package effectivejava.chapter6.item37;
@@ -306,7 +294,7 @@ for (Plant p : garden)
 System.out.println(plantsByLifeCycle);
 ```
 
- 
+
 
 ```java
 // 코드 37-3 스트림을 사용한 코드 1 - EnumMap을 사용하지 않는다! (228쪽)
@@ -324,19 +312,21 @@ System.out.println(Arrays.stream(garden)
 
 
 
-# 아이템 38. 확장할 수 있는 열거 타입이 필요하면 인터페이스를 사용하라.
+## 아이템 38. 확장할 수 있는 열거 타입이 필요하면 인터페이스를 사용하라.
 
- 타입 열거 패턴? 확장 가능
+ **타입 열거 패턴?** 확장 가능
 
 그럼에도 불구하고, 확장할 수 있는 열거 타입에 잘 적용되는 부분이 있다.  
-바로, 연산 코드 , 각 원소는 특정 기계가 수행하는 연산을 뜻함.
+바로, ***연산 코드*** , 각 원소는 특정 기계가 수행하는 연산을 뜻함.
 
 ```java
 // 코드 38-1 인터페이스를 이용해 확장 가능 열거 타입을 흉내 냈다. (232쪽)
 public interface Operation {
     double apply(double x, double y);
 }
+```
 
+```java
 // 코드 38-1 인터페이스를 이용해 확장 가능 열거 타입을 흉내 냈다. - 기본 구현 (233쪽)
 public enum BasicOperation implements Operation {
     PLUS("+") {
@@ -362,8 +352,8 @@ public enum BasicOperation implements Operation {
         return symbol;
     }
 }
-```
 
+```
 
 
 
@@ -417,14 +407,13 @@ public enum ExtendedOperation implements Operation {
                     x, op, y, op.apply(x, y));
     }
 }
+
 ```
 
-
-
-*이렇게 되면 확장에 열려 있는가? 장점은 무엇이라 생각되는가?*
+이렇게 되면 확장에 열려 있는가? 장점은 무엇이라 생각되는가?
 
 - 먼저 추상 메서드를 선언할 필요가 없다.
-- <T extends Enum<T> & Operation> 의 의미는 Class 객체가 열거 타입인 동시에 Operatopn의 하위 타입.
+- `<T extends Enum<T> & Operation>` 의 의미는 Class 객체가 열거 타입인 동시에 Operatopn의 하위 타입.
 - 열거 타입이어야 원소를 순회할 수 있고, Operation이어야 원소를 뜻하는 연산을 수행.
 
 
@@ -458,7 +447,9 @@ public enum LinkOption implements OpenOption, CopyOption {
      */
     NOFOLLOW_LINKS;
 }
+```
 
+```java
 package java.nio.file;
 
 /**
@@ -481,17 +472,17 @@ public interface CopyOption {
 }
 ```
 
-열거 타입 자체는 확장할 수 없지만, 인터페이스와 그 인터페이스를 구현하는 기본 열거 타입을 함께 사용해 같은 효과를 낼 수 있다. 이렇게 하면 클라이언트는 이 인터페이스를 구현해 자시만의 열거 타입(혹은 다른 타입)을 만들 수 있다. 그리고 API가(기본 열거 타입을 직접 명시하지 않고) 인터페이스 기반으로 작성되었다면 기본 열거 타입의 인스턴스가 쓰이는 모든 곳을 새로 확장한 열거 타입의 인스턴스로 대체해 사용할 수 있다.
+> 열거 타입 자체는 확장할 수 없지만, **인터페이스와 그 인터페이스를 구현하는 기본 열거 타입을 함께 사용해 같은 효과를 낼 수 있다.** 이렇게 하면 클라이언트는 이 인터페이스를 구현해 자시만의 열거 타입(혹은 다른 타입)을 만들 수 있다. 그리고 API가(기본 열거 타입을 직접 명시하지 않고) 인터페이스 기반으로 작성되었다면 기본 열거 타입의 인스턴스가 쓰이는 모든 곳을 새로 확장한 열거 타입의 인스턴스로 대체해 사용할 수 있다.
 
-# 아이템 39. 명명 패턴보다 애너테이션을 사용하라.
+## 아이템 39. 명명 패턴보다 애너테이션을 사용하라.
 
-  명명 패턴의 단점은 무엇인가?
+  **명명 패턴의 단점은 무엇인가?**
 
 - 정확한 단어가 아니면, 실패했어도 성공으로 착각할 수 있다.
 - 올바른  프로그램 요소에서만 사용될 수 있다고 보증 할 방법이 없다.
 - 프로그램 요소를 매개변수로 전달할 마땅한 방법이 없다는 것. 예외를 던지는 테스트 이름 작성의 경우도 마찬가지.
 
-이런 문제를 해결하는 방법으로 애노테이션이 활용될 수 있음.
+***이런 문제를 해결하는 방법으로 애노테이션이 활용될 수 있음.***
 
 ```java
 /**
@@ -502,8 +493,8 @@ public interface CopyOption {
 @Target(ElementType.METHOD)
 public @interface Test {
 }
-```
 
+```
 
 ```java
 // 코드 39-2 마커 애너테이션을 사용한 프로그램 예 (239쪽)
@@ -522,7 +513,9 @@ public class Sample {
     }
     public static void m8() { }
 }
+```
 
+```java
 // 코드 39-3 마커 애너테이션을 처리하는 프로그램 (239-240쪽)
 import java.lang.reflect.*;
 
@@ -567,7 +560,9 @@ import java.lang.annotation.*;
 public @interface ExceptionTest {
     Class<? extends Throwable> value();
 }
+```
 
+```java
 import effectivejava.chapter6.item39.markerannotation.Test;
 import java.lang.reflect.*;
 
@@ -606,7 +601,9 @@ public class RunTests {
 }
 ```
 
-예외 케이스 던지는 경우에는 `Class<? extends Throwable> `이것이 중요.
+예외 케이스 던지는 경우에는 `Class<? extends Throwable>` 이것이 중요.
+
+
 
 이번에는 단일 아닌 배열을 받는 경우
 
@@ -619,7 +616,9 @@ import java.lang.annotation.*;
 public @interface ExceptionTest {
     Class<? extends Exception>[] value();
 }
+```
 
+```java
 package effectivejava.chapter6.item39.annotationwitharrayparameter;
 import effectivejava.chapter6.item39.markerannotation.Test;
 
@@ -660,8 +659,8 @@ public class RunTests {
                 passed, tests - passed);
     }
 }
-```
 
+```
 
 자바8에서는 여러 값을 받는 애너테이션을 다른 방식으로도 만들 수 있다. 배열 매개변수를 사용하는 대신 애너테이션에 @Repeatable 메타애너테이션을 다는 방식.
 
@@ -675,7 +674,9 @@ import java.lang.annotation.*;
 public @interface ExceptionTest {
     Class<? extends Throwable> value();
 }
+```
 
+```java
 import java.lang.annotation.*;
 
 // 코드 39-8 반복 가능한 애너테이션 타입 (243-244쪽)
@@ -710,12 +711,14 @@ if (m.isAnnotationPresent(ExceptionTest.class)
 }
 ```
 
+
+
 - 애너테이션으로 할 수 있는 일을 명명 패턴으로 처리할 이유는 없다.
 - 자바 프로그래머라면 예외 없이 자바가 제공하는 애너테이션 타입들을 사용해야 한다.
 
-# 아이템 40. @Override 애너테이션을 일관되게 사용하라.
+## 아이템 40. @Override 애너테이션을 일관되게 사용하라.
 
-@Override 의 힘?
+`@Override ` 의 힘?
 
 ```java
 import java.util.*;
@@ -748,9 +751,9 @@ public class Bigram {
 }
 ```
 
-위 코드에서 equals에 Override가 없는 것이 어떤 문제를 일으킬까?
+위 코드에서 `equals에 Override`가 없는 것이 어떤 문제를 일으킬까?
 
-마지막 print는 에서는 260이 찍히게 될 것. 
+**마지막 print는 에서는 260이 찍히게 될 것.** 
 
 Override가 없으면, Obejct의 객체가 아닌, Bigram의 식별성을 확인하는 다중정의(oveloading)를 해버린것과 같다.  따라서, 같은 소문자를 소유한 바이그램 10개 각각이 서로 다른 객체로 인식되고, 결국 260을 출력한 것.
 
@@ -771,24 +774,30 @@ Override가 없으면, Obejct의 객체가 아닌, Bigram의 식별성을 확인
 
 
 
-# 아이템 41. 정의하려는 것이 타입이라면 마커 인터페이스를 사용하라.
+## 아이템 41. 정의하려는 것이 타입이라면 마커 인터페이스를 사용하라.
 
  마커 인터페이스란? 아무 메서드도 담고 있지 않고, 단지 자신을 구현하는클래스가 특정 속성을 가짐을 표시해주는 인터페이스를 마커 인터페이스(marker interface)라 한다.
 
 
 
- 정확하게 마커 인터페이스와 마커 애노테이션은 다른 것이다.
+ 정확하게 `마커 인터페이스`와 `마커 애노테이션`은 다른 것이다.
 
- 확실하게 이해될 수 있는 예시로 Serializable 인터페이스가 좋다. 자신을 구현한 클래스의 인스턴스는 ObjectOutputStream을 통해 쓸(write)수 있다고, 즉 직렬화(serialization) 할 수 있다고 알려준다.
+ 확실하게 이해될 수 있는 예시로 `Serializable 인터페이스`가 좋다. 자신을 구현한 클래스의 인스턴스는 ObjectOutputStream을 통해 쓸(write)수 있다고, 즉 직렬화(serialization) 할 수 있다고 알려준다.
 
 
 
-마커 인터페이스는 두 가지 면에서 마커 애노테이션 보다 좋다.
+`마커 인터페이스`는 두 가지 면에서 `마커 애노테이션` 보다 좋다.
 
-1. 마커 인터페이스는 이를 구현한 클래스의 인스턴스들을 구분하는 타입으로 쓸 수 있으나, 마커 인터페이스는 그렇지 않다. 마커 인터페이스는 어엿한 타입이기 때문에, 마커 애너테이션을 사용했다면 런타임에야 발견될 오류를 컴파일타임에 잡을 수 있다.
+1. `마커 인터페이스`는 이를 구현한 클래스의 인스턴스들을 구분하는 타입으로 쓸 수 있으나, `마커 인터페이스`는 그렇지 않다. `마커 인터페이스`는 어엿한 타입이기 때문에`, 마커 애너테이션`을 사용했다면 런타임에야 발견될 오류를 컴파일타임에 잡을 수 있다.
+
 2. 적용 대상을 더 정밀하게 지정할 수 있다는 것. 예를 들어, 적용 대상(@target)을 ElementType.TYPE 으로 선언한 애너테이션은 모든 타입(클래스, 인터페이스, 열거 타입, 애너테이션)에 달 수 있다. 즉 부착할 수 있는 타입을 더 세밀하게 제한하지는 못한다는 뜻. 
+
    그런데, 특정 인터페이스를 구현한 클래스에만 적용하고 싶은 마커가 있을 경우, 그냥 마킹하고 싶은 클래스에서만 그 인터페이스를 구현(인터페이스라면 확장)하면 된다.
 
 
 
-이번에는 반대로마커 애너테이션이 마커 인터페이스보다 나은 점으로는 거대한 애너테이션 시스템의 지원을 받는다는 점을 들 수 있다.
+이번에는 반대로`마커 애너테이션이 마커 인터페이스보다 나은 점으로는 거대한 애너테이션 시스템의 지원을 받는다는 점을 들 수 있다.`
+
+
+
+ 

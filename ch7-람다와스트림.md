@@ -275,7 +275,7 @@ public interface Function<T, R> {
 이 API가 제공하는 추상 개념 중 핵심은 두 가지.
 
 1. 스트림(Stream)은 데이터 원소의 유한 혹은 무한 시퀀스(sequence)를 뜻함.
-2. 스트림 파이프라인은 이원소들로 수행하는 연산 단게를 표현하는 개념
+2. 스트림 파이프라인은 이원소들로 수행하는 연산 단계를 표현하는 개념
 
 대표적으로 컬렉션, 배열, 파일, 정규표현식 패턴 매처(matcher), 난수 생성기, 혹은 스트림.
 
@@ -330,7 +330,9 @@ public class IterativeAnagrams {
 
 `computeIfAbsent` 메서드를 사용해 해당 메서드는 맵 안에 키가 있는지 찾은 다음, 있으면 단순히 그 키에 매핑된 값을 반환한다. 키가 없으면 건네진 함수 객체를 키에 적용하여 값을 계산해낸 다음 그 키와 값을 매핑해놓고, 계산된 값을 반환.
 
-  다음 코드를 살펴보자.
+
+
+다음 코드를 살펴보자.
 
 ```java
 // 코드 45-2 스트림을 과하게 사용했다. - 따라 하지 말 것! (270-271쪽)
@@ -397,7 +399,7 @@ public class HybridAnagrams {
 
 
 
-그리고 스트림을 처음 쓰기 시작하면 모든 반복문을 스트림으로 바꾸고 싶은 유횩이 일겠지만, 서두리지 않는 게 좋다. 왜냐하면 **가독성과 유지보수 측면에서는 손해를 볼 수 있다.** 그러니 **기존 코드는 스트림을 사용하도록 리팩터링하되, 새 코드가 더 나아 보일 때만 만영하자.**
+그리고 스트림을 처음 쓰기 시작하면 모든 반복문을 스트림으로 바꾸고 싶은 유혹이 일겠지만, 서두리지 않는 게 좋다. 왜냐하면 **가독성과 유지보수 측면에서는 손해를 볼 수 있다.** 그러니 **기존 코드는 스트림을 사용하도록 리팩터링하되, 새 코드가 더 나아 보일 때만 만영하자.**
 
 
 
@@ -513,6 +515,8 @@ public class Card {
 
 ## 아이템 46. 스트림에서는 부작용 없는 함수를 사용하라
 
+
+
  *스트림 패러다임의 핵심은 계산을 일련의 변환(transformation)으로 재구성하는 부분*
 
  이때 각 변환 단계는 가능한 한 이전 단계의 결과를 받아 처리해야하는 순수 함수여야 한다. 
@@ -550,6 +554,22 @@ System.out.println(freq);
 
 
 
+위 코드에서 `collect` 는 꼭 배워야하는 개념으로,
+
+`java.util.stream.Collectors` 클래스는 축소(reduction) 전략을 캡슐화한 블랙박스 객체라고 생각할 것.
+
+
+
+수집기를 사용하면 스트림의 원소를 손쉽게 컬렉션으로 모을 수 있는데,
+
+- toList()
+- toSet()
+- toCollection(collectionFactory)
+
+3가지가 존재한다.
+
+
+
 ```java
 // 코드 46-3 빈도표에서 가장 흔한 단어 10개를 뽑아내는 파이프라인 (279쪽)
 List<String> topTen = freq.keySet().stream()
@@ -566,7 +586,114 @@ stream.Collectors 의 API문서를 읽기 추천.
 
 
 
-... TODO
+- `comparing(freq::get).reversed()` 여기서 `comparing` 메서드는 키 추출 함수를 받는 비교자 생성 메서드(comparable), 한정적 메서드 참조이자, 위에서 키 추출 함수로 쓰인 `freq::get` 은 입력받은 단어(키)를 빈도표에서 찾아(추출) 그 빈도를 반환.
+
+
+
+stream.Collectors
+
+
+
+**toMap(keyMapper, valueMapper)**
+
+: 스트림원소를 키에 매핑하는 함수와 값에 매핑하는 함수를 인수로 받는다. 
+
+ ```java
+ public static final Map<String, Operation> stringToEnum =
+ 	String.of(values()).collect(
+ 	toMap(Object::toString, e -> e));
+ ```
+
+`toMap` 형태는 스트림의 각 원소가 고유한 키에 매핑되어 있을 때 적합.  다수가 같은 키를 사용한다면 `IllegalStateException` 던짐
+
+
+
+![image-20200614000407938](https://tva1.sinaimg.cn/large/007S8ZIlgy1gfr27hv4gqj32iu0eeag2.jpg)
+
+
+
+```java
+//각 키와 해당 키의 특정 원소를 연관 짓는 맵을 생성하는 수집기
+Map<Artiest, Album> topHits = albums.collect(
+	toMap(Album::artist, a->a, maxBy(comparing(Album::sales))));
+```
+
+위 코드에서  말로 풀어보면
+
+*"앨범 스트림을 맵으로 바꾸는데, 이 맵은 각 음악가와 그 음악가의 베스트 앨범을 짝지은 것이다."*
+
+
+
+또는 인수가 3개일 경우,
+
+`toMap(keyMapper, valueMapper, (oldVal, newVal) -> newVal)`
+
+이런식일 경우, 마지막에 쓴 값을 취하는 수집기
+
+
+
+**groupingBy**
+
+![image-20200614001442934](https://tva1.sinaimg.cn/large/007S8ZIlgy1gfr2ijf2w5j32ke0p2nay.jpg)
+
+
+
+*입력으로 분류 함수(classifier)를 받고 출력으로는 원소들을 카테고리별로 모아 놓은 맵을 담은 수집기를 반환*
+
+
+
+분류 함수는 입력받은 원소가 속하는 카테고리를 반환. 그리고 이 카테고리가 해당 원소의 맵 키로 쓰인다.  
+
+다중정의된 groupingBy 중 형태가 가장 간단한 것은 분류 함수 하나를 인수로 받아 맵을 반환.
+
+반환된 맵에 담긴 각각의 값은 해당 카테고리에 속하는 원소들을 모두 담은 리스트. 
+
+`words.collect(groupingBy(word -> alphabetize(word)))`  
+
+ 결과는 맵으로 반환될 텐데, 만약 맵으로 반환하고 싶지 않을 수있다. 그럴 경우, 다운스트림 명시.
+
+
+
+`groupingBy` 가 *반환하는 수집기가 리스트 외의 값을 갖는 맵을 생성하게 하려면*, 분류 함수와 함께 **다운스트림**(downstream) 수집기도 명시해야 한다. 여기서 다운스트림 수집기의 역할은 해당 카테고리의 모든 원소를 담은 스트림으로부터 값을 생성하는 일이다.  
+
+ 
+
+```java
+Map<String, Long> freq = words.collect(groupingBy(String::toLowerCase, counting()));
+```
+
+
+
+위와 같은 코드의 이해는 키값을 모두 `toLowertCase` 로 만들고, 이를 `counting` 라고 이해하면 된다.
+
+
+
+마지막 세번째 버전은 다운스트림 수집기에 더해 맵 팩터리도 지정할 수 있게 해준다.
+
+즉, mapFactory 매개변수가 downStream 매개변수보다 앞에 놓인다.
+
+세번째 버전의 예로는, TreeSet인 TreeMap을 반환하는 수집기를 만들 수 있다.
+
+
+
+**partitioningBy**
+
+: 분류 함수자리에 프레디키드를 받고 키가 Boolean인 맵을 반환
+
+groupingBy와는 반대이다.
+
+
+
+counting과 유사한 함수로 summing, averaging, summarizing 이 있다. 
+
+
+
+나머지 3개가 더 남았는데, minBy, maxBy 는 인수로 받은 비교자를 이ㅛㅇ해 스트림에서 값이 가장 작은 혹은 가장 큰 원소를 찾아 반환한다.
+
+
+
+
+
 
 ## 아이템 47. 반환 타입으로는 스트림보다 컬렉션이 낫다
 
@@ -660,8 +787,48 @@ public class PowerSet {
 
 
 
-
-
-
-
 ## 아이템 48. 스트림 병렬화는 주의해서 적용하라
+
+```java
+public class ParallelMersennePrimes {
+    public static void main(String[] args) {
+        primes().map(p -> TWO.pow(p.intValueExact()).subtract(ONE))
+                .filter(mersenne -> mersenne.isProbablePrime(50))
+                .limit(20)
+                .forEach(System.out::println);
+    }
+
+    static Stream<BigInteger> primes() {
+        return Stream.iterate(TWO, BigInteger::nextProbablePrime);
+    }
+}
+```
+
+스트림 병렬화는 아무때나 막할 수 있는가? No
+
+
+
+위 코드에서 `.parallel() // 스트림 병렬화` 추가하게 되면, 무한 루프에 빠진다.
+
+
+
+무슨일일까?
+
+이유는 스트림 라이브러리가 이 파이프라인을 병렬화하는 방법을 찾아내지 못했기 때문이다. 환경이 아무리 좋더라도 데이터 소스가 `Stream.iterate` 거나 중간 연산으로 `limit` 를 쓰면 파이프라인 병렬화로는 성능 개선을 기대할 수 없다. 위 코드는 2문제 모두 가지고 있다.
+
+ 대체로 **스트림의 소스가 ArrayList, HashMap, HashSet, ConcurrentHashMap의 인스턴스거나 배열, int 범위, long 범위 일때 병렬화의 효과가 가장 좋다.** 이 자료구조들은 모두 데이터를 원하는 크기로 정확하고 손쉽게 나눌 수 있어서 일을 다수의 스레드에 분배하기에 좋다는 특징이 있다.
+
+ 나누는 작업은 Spliterator가 담당하며, Spliterator 객체는 Stream이나 Iterable의 spliterator메서드로 얻어올 수 있다.
+
+  이 자료구조들의 또 다른 중요한 공통점은 원소들을 순차적으로 실행할 때의 참조 지역성이 띄어나다는 것.
+
+
+
+종단 연산 중 병렬화에 가장 적합한 것은 축소다. 축소는 파이프라인에서 만들어진 모든 원소를 하나로 합치는 작업으로 Stream의 reduce 메서드 중 하나, 혹은 min max count sum 같이 완성된 형태로 제공되는 메서드 중 하나를 선택해 반환되는 메서드에 적합.
+
+
+
+조건이 잘 갖춰지면 parallel 메서드 호출 하나로 거의 프로세서 코어 수에 비레하는 성능 향상을 만끽할 수 있지만, 스트림 병렬화는 오직 성능 최적화 수단임을 기억하자. 변경 전후로 반드시 성능을 테스트하여 병렬화를 사용할 가치가 있는지 확인해야 한다.
+
+
+
