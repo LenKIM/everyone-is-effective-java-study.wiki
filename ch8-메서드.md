@@ -375,7 +375,9 @@ public static void main(String[] args) {
 
 ## 아이템 54. null이 아닌, 빈 컬렉션이나 배열을 반환하라
 
- 
+
+ https://johngrib.github.io/wiki/null-object-pattern/
+
 
 ## 아이템 55. 옵셔널 반환은 신중히 하라
 
