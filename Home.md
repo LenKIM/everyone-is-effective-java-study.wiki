@@ -8,13 +8,15 @@
 
 [ch5 제네릭](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch5-%EC%A0%9C%EB%84%A4%EB%A6%AD)
 
+[ch6 열거타입과애너테이션](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch6-%EC%97%B4%EA%B1%B0-%ED%83%80%EC%9E%85%EA%B3%BC-%EC%95%A0%EB%84%88%ED%85%8C%EC%9D%B4%EC%85%98)
 
+[ch7 람다와 스트림](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch7-%EB%9E%8C%EB%8B%A4%EC%99%80%EC%8A%A4%ED%8A%B8%EB%A6%BC)
 
-ch6 열거타입과애너테이션
+[ch8 메서드](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch8-%EB%A9%94%EC%84%9C%EB%93%9C)
 
+[ch9 일반적인 프로그래밍 원칙](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch9-%EC%9D%BC%EB%B0%98%EC%A0%81%EC%9D%B8_%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D_%EC%9B%90%EC%B9%99)
 
-
-...
-
+---
+이슈 모음
 [issues](https://github.com/LenKIM/everyone-is-effective-java-study/issues)
 
