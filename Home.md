@@ -16,6 +16,10 @@
 
 [ch9 일반적인 프로그래밍 원칙](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch9-%EC%9D%BC%EB%B0%98%EC%A0%81%EC%9D%B8_%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D_%EC%9B%90%EC%B9%99)
 
+[ch10 예외](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch10-%EC%98%88%EC%99%B8)
+
+[ch12 직렬화](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch12-%EC%A7%81%EB%A0%AC%ED%99%94)
+
 ---
 이슈 모음
 [issues](https://github.com/LenKIM/everyone-is-effective-java-study/issues)
