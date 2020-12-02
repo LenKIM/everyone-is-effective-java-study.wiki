@@ -18,6 +18,8 @@
 
 [ch10 예외](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch10-%EC%98%88%EC%99%B8)
 
+[ch11 동시성](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch11-%EB%8F%99%EC%8B%9C%EC%84%B1)
+
 [ch12 직렬화](https://github.com/LenKIM/everyone-is-effective-java-study/wiki/ch12-%EC%A7%81%EB%A0%AC%ED%99%94)
 
 ---
